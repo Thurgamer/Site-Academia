@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Guia de Treinos de Academia</title>
+    <!-- Inclui o Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a1a;
+            color: #f3f4e6;
+        }
+
+        /* Classes para a animação do modal */
+        .modal-enter-active, .modal-leave-active {
+            transition: opacity 0.3s;
+        }
+        .modal-enter, .modal-leave-to {
+            opacity: 0;
+        }
+    </style>
+    <!-- Link para a fonte Inter do Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-gray-100">
+
+    <!-- Cabeçalho -->
+    <header class="bg-gradient-to-r from-gray-800 to-gray-900 shadow-2xl p-4 sm:p-6 rounded-b-xl mb-8">
+        <div class="container mx-auto flex flex-col sm:flex-row justify-between items-center">
+            <h1 class="text-2xl sm:text-3xl font-bold text-teal-400 mb-2 sm:mb-0 flex items-center gap-2">
+                <!-- SVG de um Halter como logo -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 text-teal-400">
+                    <path d="M11.25 4.5A.75.75 0 0 1 12 3.75h1.5a.75.75 0 0 1 0 1.5H12a.75.75 0 0 1-.75-.75ZM12 18a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5H12a.75.75 0 0 1-.75-.75Z" />
+                    <path fill-rule="evenodd" d="M12.558 19.866A9 9 0 1 0 3.134 10.442a.75.75 0 0 0-1.079.916 10.501 10.501 0 1 1 11.83 8.356.75.75 0 0 0 .673-.948Z" clip-rule="evenodd" />
+                </svg>
+                Meu Guia de Treinos
+            </h1>
+            <div id="authButtons" class="flex items-center space-x-4">
+                <button id="loginButton" class="bg-gray-700 text-white font-semibold py-2 px-6 rounded-full shadow-lg hover:bg-gray-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500">
+                    Login
+                </button>
+                <button id="registerButton" class="bg-gradient-to-r from-teal-500 to-cyan-600 text-white font-semibold py-2 px-6 rounded-full shadow-lg hover:from-teal-600 hover:to-cyan-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500">
+                    Cadastrar
+                </button>
+                <button id="profileButton" class="hidden focus:outline-none transition-transform duration-300 transform hover:scale-105">
+                    <img id="profileImage" src="https://placehold.co/50x50/1e293b/cbd5e1?text=U" alt="[Imagem de um placeholder de perfil]" class="rounded-full w-12 h-12 shadow-lg ring-2 ring-teal-500">
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Modal de Cadastro -->
+    <div id="registrationModal" class="fixed inset-0 bg-gray-900 bg-opacity-80 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-sm relative">
+            <button id="closeRegistrationModal" class="absolute top-4 right-4 text-gray-400 hover:text-white transition duration-300">&times;</button>
+            <h2 class="text-2xl font-bold text-teal-300 mb-6 text-center">Cadastro de Usuário</h2>
+            <form id="registrationForm" class="space-y-4">
+                <div>
+                    <label for="name" class="block text-gray-300">Nome:</label>
+                    <input type="text" id="name" name="name" class="w-full mt-1 p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400" required>
+                </div>
+                <div>
+                    <label for="email" class="block text-gray-300">Email:</label>
+                    <input type="email" id="email" name="email" class="w-full mt-1 p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400" required>
+                </div>
+                <div>
+                    <label for="password" class="block text-gray-300">Senha:</label>
+                    <input type="password" id="password" name="password" class="w-full mt-1 p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400" required>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-teal-500 to-cyan-600 text-white font-semibold py-3 px-6 rounded-full shadow-lg hover:from-teal-600 hover:to-cyan-700 transition duration-300">
+                    Cadastrar
+                </button>
+            </form>
+            <div id="registrationSuccessMessage" class="hidden mt-4 text-center">
+                <p class="text-green-400 font-semibold text-lg">Cadastro realizado com sucesso!</p>
+            </div>
+            <div id="registrationErrorMessage" class="hidden mt-4 text-center">
+                <p class="text-red-400 font-semibold text-lg">Este e-mail já está cadastrado.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Login -->
+    <div id="loginModal" class="fixed inset-0 bg-gray-900 bg-opacity-80 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-sm relative">
+            <button id="closeLoginModal" class="absolute top-4 right-4 text-gray-400 hover:text-white transition duration-300">&times;</button>
+            <h2 class="text-2xl font-bold text-teal-300 mb-6 text-center">Login de Usuário</h2>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="loginEmail" class="block text-gray-300">Email:</label>
+                    <input type="email" id="loginEmail" name="loginEmail" class="w-full mt-1 p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400" required>
+                </div>
+                <div>
+                    <label for="loginPassword" class="block text-gray-300">Senha:</label>
+                    <input type="password" id="loginPassword" name="loginPassword" class="w-full mt-1 p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400" required>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-teal-500 to-cyan-600 text-white font-semibold py-3 px-6 rounded-full shadow-lg hover:from-teal-600 hover:to-cyan-700 transition duration-300">
+                    Entrar
+                </button>
+            </form>
+            <div id="loginErrorMessage" class="hidden mt-4 text-center">
+                <p class="text-red-400 font-semibold text-lg">E-mail ou senha incorretos.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Personalização do Perfil -->
+    <div id="profileModal" class="fixed inset-0 bg-gray-900 bg-opacity-80 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-sm relative flex flex-col items-center">
+            <button id="closeProfileModal" class="absolute top-4 right-4 text-gray-400 hover:text-white transition duration-300">&times;</button>
+            <h2 class="text-2xl font-bold text-teal-300 mb-6 text-center">Personalizar Perfil</h2>
+            <div class="flex flex-col items-center space-y-4 w-full">
+                <img id="customProfileImage" src="https://placehold.co/100x100/1e293b/cbd5e1?text=U" alt="[Imagem de um placeholder de perfil]" class="rounded-full w-24 h-24 shadow-xl ring-2 ring-teal-500">
+                
+                <div class="space-y-4 w-full">
+                    <div>
+                        <label for="imageUpload" class="block text-gray-300">Carregar Imagem:</label>
+                        <input type="file" id="imageUpload" name="imageUpload" accept="image/png, image/jpeg" class="w-full mt-1 text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-500 file:text-white hover:file:bg-teal-600 transition-colors">
+                    </div>
+                </div>
+                
+                <button id="logoutButton" class="w-full bg-red-600 text-white font-semibold py-3 px-6 rounded-full shadow-lg hover:bg-red-700 transition duration-300 mt-4">
+                    Sair da Conta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Seção de Treinos -->
+        <section id="workouts" class="space-y-12">
+
+            <!-- Treino de Peito -->
+            <div class="bg-gray-800 p-8 rounded-xl shadow-xl border border-gray-700">
+                <h2 class="text-2xl font-bold text-teal-300 mb-6">Treino de Peito</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Exercício 1 -->
+                    <div class="bg-gray-700 rounded-xl p-6 shadow-lg transition-transform duration-300 transform hover:scale-105 border border-gray-600">
+                        <div class="relative w-full aspect-video rounded-lg mb-4 overflow-hidden shadow-inner shadow-gray-900">
+                            <iframe 
+                                class="absolute top-0 left-0 w-full h-full rounded-lg"
+                                src="https://www.youtube.com/embed/pCPyqW60Wuk" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Supino Reto</h3>
+                        <p class="text-sm text-gray-300">
+                            Um exercício clássico para o peito, focado em massa e força.
+                        </p>
+                        <h4 class="font-semibold text-teal-200 mt-4">Músculos Trabalhados:</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm mt-2">
+                            <li>Peitoral maior (principal)</li>
+                            <li>Deltóide anterior (secundário)</li>
+                            <li>Tríceps (secundário)</li>
+                        </ul>
+                    </div>
+
+                    <!-- Exercício 2 -->
+                    <div class="bg-gray-700 rounded-xl p-6 shadow-lg transition-transform duration-300 transform hover:scale-105 border border-gray-600">
+                        <div class="relative w-full aspect-video rounded-lg mb-4 overflow-hidden shadow-inner shadow-gray-900">
+                            <iframe 
+                                class="absolute top-0 left-0 w-full h-full rounded-lg"
+                                src="https://www.youtube.com/embed/ifwx2iuv4kA" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Crossover no Cross</h3>
+                        <p class="text-sm text-gray-300">
+                            Ideal para isolar e dar forma ao peitoral, especialmente à porção inferior.
+                        </p>
+                        <h4 class="font-semibold text-teal-200 mt-4">Músculos Trabalhados:</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm mt-2">
+                            <li>Peitoral maior (principal)</li>
+                            <li>Deltóide anterior (secundário)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Treino de Costas -->
+            <div class="bg-gray-800 p-8 rounded-xl shadow-xl border border-gray-700">
+                <h2 class="text-2xl font-bold text-teal-300 mb-6">Treino de Costas</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Exercício 1 -->
+                    <div class="bg-gray-700 rounded-xl p-6 shadow-lg transition-transform duration-300 transform hover:scale-105 border border-gray-600">
+                        <div class="relative w-full aspect-video rounded-lg mb-4 overflow-hidden shadow-inner shadow-gray-900">
+                            <iframe 
+                                class="absolute top-0 left-0 w-full h-full rounded-lg"
+                                src="https://www.youtube.com/embed/UqH_boZWFEU" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Barra Fixa</h3>
+                        <p class="text-sm text-gray-300">
+                            Um dos melhores exercícios para construir largura nas costas, utilizando o peso do corpo.
+                        </p>
+                        <h4 class="font-semibold text-teal-200 mt-4">Músculos Trabalhados:</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm mt-2">
+                            <li>Grande dorsal (principal)</li>
+                            <li>Bíceps (secundário)</li>
+                            <li>Rombóides e trapézio (secundários)</li>
+                        </ul>
+                    </div>
+
+                    <!-- Exercício 2 -->
+                    <div class="bg-gray-700 rounded-xl p-6 shadow-lg transition-transform duration-300 transform hover:scale-105 border border-gray-600">
+                        <div class="relative w-full aspect-video rounded-lg mb-4 overflow-hidden shadow-inner shadow-gray-900">
+                            <iframe 
+                                class="absolute top-0 left-0 w-full h-full rounded-lg"
+                                src="https://www.youtube.com/embed/hr5ma7i2ggE" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Remada Cavalinho</h3>
+                        <p class="text-sm text-gray-300">
+                            Excelente para a espessura das costas, focado na porção média.
+                        </p>
+                        <h4 class="font-semibold text-teal-200 mt-4">Músculos Trabalhados:</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm mt-2">
+                            <li>Grande dorsal (principal)</li>
+                            <li>Rombóides (secundário)</li>
+                            <li>Trapézio (secundário)</li>
+                            <li>Bíceps (secundário)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Treino de Ombros -->
+            <div class="bg-gray-800 p-8 rounded-xl shadow-xl border border-gray-700">
+                <h2 class="text-2xl font-bold text-teal-300 mb-6">Treino de Ombros</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Exercício 1 -->
+                    <div class="bg-gray-700 rounded-xl p-6 shadow-lg transition-transform duration-300 transform hover:scale-105 border border-gray-600">
+                        <div class="relative w-full aspect-video rounded-lg mb-4 overflow-hidden shadow-inner shadow-gray-900">
+                            <iframe 
+                                class="absolute top-0 left-0 w-full h-full rounded-lg"
+                                src="https://www.youtube.com/embed/dxQCyYawS-0" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Desenvolvimento com Halteres</h3>
+                        <p class="text-sm text-gray-300">
+                            Focado na porção anterior e média do ombro, ideal para construir força e volume.
+                        </p>
+                        <h4 class="font-semibold text-teal-200 mt-4">Músculos Trabalhados:</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm mt-2">
+                            <li>Deltóide anterior (principal)</li>
+                            <li>Deltóide medial (secundário)</li>
+                            <li>Tríceps (secundário)</li>
+                        </ul>
+                    </div>
+
+                    <!-- Exercício 2 -->
+                    <div class="bg-gray-700 rounded-xl p-6 shadow-lg transition-transform duration-300 transform hover:scale-105 border border-gray-600">
+                        <div class="relative w-full aspect-video rounded-lg mb-4 overflow-hidden shadow-inner shadow-gray-900">
+                            <iframe 
+                                class="absolute top-0 left-0 w-full h-full rounded-lg"
+                                src="https://www.youtube.com/embed/Tt8m9zlvNx8" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Elevação Lateral</h3>
+                        <p class="text-sm text-gray-300">
+                            Excelente exercício para isolar e dar largura aos ombros.
+                        </p>
+                        <h4 class="font-semibold text-teal-200 mt-4">Músculos Trabalhados:</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm mt-2">
+                            <li>Deltóide medial (principal)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Treino de Bíceps e Tríceps -->
+            <div class="bg-gray-800 p-8 rounded-xl shadow-xl border border-gray-700">
+                <h2 class="text-2xl font-bold text-teal-300 mb-6">Treino de Bíceps e Tríceps</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Exercício 1 -->
+                    <div class="bg-gray-700 rounded-xl p-6 shadow-lg transition-transform duration-300 transform hover:scale-105 border border-gray-600">
+                        <div class="relative w-full aspect-video rounded-lg mb-4 overflow-hidden shadow-inner shadow-gray-900">
+                            <iframe 
+                                class="absolute top-0 left-0 w-full h-full rounded-lg"
+                                src="https://www.youtube.com/embed/COn-YdNClSA" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Rosca Concentrada</h3>
+                        <p class="text-sm text-gray-300">
+                            Um exercício de isolamento perfeito para dar pico ao bíceps.
+                        </p>
+                        <h4 class="font-semibold text-teal-200 mt-4">Músculos Trabalhados:</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm mt-2">
+                            <li>Bíceps braquial (principal)</li>
+                            <li>Braquial (secundário)</li>
+                        </ul>
+                    </div>
+
+                    <!-- Exercício 2 -->
+                    <div class="bg-gray-700 rounded-xl p-6 shadow-lg transition-transform duration-300 transform hover:scale-105 border border-gray-600">
+                        <div class="relative w-full aspect-video rounded-lg mb-4 overflow-hidden shadow-inner shadow-gray-900">
+                            <iframe 
+                                class="absolute top-0 left-0 w-full h-full rounded-lg"
+                                src="https://www.youtube.com/embed/7le1JRUUagM" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Tríceps Corda</h3>
+                        <p class="text-sm text-gray-300">
+                            Isola as três cabeças do tríceps e é excelente para definir o músculo.
+                        </p>
+                        <h4 class="font-semibold text-teal-200 mt-4">Músculos Trabalhados:</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm mt-2">
+                            <li>Tríceps braquial (principal)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Treino de Pernas (já existente) -->
+            <div class="bg-gray-800 p-8 rounded-xl shadow-xl border border-gray-700">
+                <h2 class="text-2xl font-bold text-teal-300 mb-6">Treino de Pernas</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Exercício 1 -->
+                    <div class="bg-gray-700 rounded-xl p-6 shadow-lg transition-transform duration-300 transform hover:scale-105 border border-gray-600">
+                        <div class="relative w-full aspect-video rounded-lg mb-4 overflow-hidden shadow-inner shadow-gray-900">
+                            <iframe 
+                                class="absolute top-0 left-0 w-full h-full rounded-lg"
+                                src="https://www.youtube.com/embed/DF9sXArkDUw" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Agachamento</h3>
+                        <p class="text-sm text-gray-300">
+                            O rei dos exercícios de perna, trabalha o corpo inteiro, mas com foco principal nos membros inferiores.
+                        </p>
+                        <h4 class="font-semibold text-teal-200 mt-4">Músculos Trabalhados:</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm mt-2">
+                            <li>Quadríceps (principal)</li>
+                            <li>Glúteos (principal)</li>
+                            <li>Isquiotibiais (secundário)</li>
+                            <li>Abdômen e lombar (estabilizadores)</li>
+                        </ul>
+                    </div>
+
+                    <!-- Exercício 2 -->
+                    <div class="bg-gray-700 rounded-xl p-6 shadow-lg transition-transform duration-300 transform hover:scale-105 border border-gray-600">
+                        <div class="relative w-full aspect-video rounded-lg mb-4 overflow-hidden shadow-inner shadow-gray-900">
+                            <iframe 
+                                class="absolute top-0 left-0 w-full h-full rounded-lg"
+                                src="https://www.youtube.com/embed/waAxlYvtCcI" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Leg Press</h3>
+                        <p class="text-sm text-gray-300">
+                            Permite focar em quadríceps e glúteos com menos carga sobre a coluna.
+                        </p>
+                        <h4 class="font-semibold text-teal-200 mt-4">Músculos Trabalhados:</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm mt-2">
+                            <li>Quadríceps (principal)</li>
+                            <li>Glúteos (principal)</li>
+                            <li>Isquiotibiais (secundário)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-gray-800 p-6 mt-8 rounded-t-xl text-center text-gray-400 text-sm border-t-2 border-gray-700">
+        <p>Desenvolvido por um programador front end iniciante Arthur Miguel Farias Miranda</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginButton = document.getElementById('loginButton');
+            const registerButton = document.getElementById('registerButton');
+            const profileButton = document.getElementById('profileButton');
+            const profileImage = document.getElementById('profileImage');
+            const registrationModal = document.getElementById('registrationModal');
+            const closeRegistrationModal = document.getElementById('closeRegistrationModal');
+            const registrationForm = document.getElementById('registrationForm');
+            const registrationSuccessMessage = document.getElementById('registrationSuccessMessage');
+            const registrationErrorMessage = document.getElementById('registrationErrorMessage');
+            const loginModal = document.getElementById('loginModal');
+            const closeLoginModal = document.getElementById('closeLoginModal');
+            const loginForm = document.getElementById('loginForm');
+            const loginErrorMessage = document.getElementById('loginErrorMessage');
+            const profileModal = document.getElementById('profileModal');
+            const closeProfileModal = document.getElementById('closeProfileModal');
+            const customProfileImage = document.getElementById('customProfileImage');
+            const imageUpload = document.getElementById('imageUpload');
+            const logoutButton = document.getElementById('logoutButton');
+
+            // Simulação de banco de dados em memória
+            const registeredUsers = [];
+            let currentUser = null;
+
+            // Funções para abrir e fechar modais
+            function openModal(modal) {
+                modal.classList.remove('hidden');
+            }
+
+            function closeModal(modal) {
+                modal.classList.add('hidden');
+            }
+            
+            // Atualizar a imagem de perfil
+            function updateProfileImage() {
+                if (currentUser && currentUser.profileData.image) {
+                    profileImage.src = currentUser.profileData.image;
+                    customProfileImage.src = currentUser.profileData.image;
+                } else if (currentUser) {
+                    profileImage.src = `https://placehold.co/50x50/${currentUser.profileData.bgColor}/cbd5e1?text=${currentUser.profileData.initial}`;
+                    customProfileImage.src = `https://placehold.co/100x100/${currentUser.profileData.bgColor}/cbd5e1?text=${currentUser.profileData.initial}`;
+                } else {
+                    profileImage.src = `https://placehold.co/50x50/1e293b/cbd5e1?text=U`;
+                }
+            }
+
+            // Abrir modal de login
+            loginButton.addEventListener('click', () => {
+                openModal(loginModal);
+                loginErrorMessage.classList.add('hidden');
+            });
+
+            // Fechar modal de login
+            closeLoginModal.addEventListener('click', () => closeModal(loginModal));
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) {
+                    closeModal(loginModal);
+                }
+            });
+
+            // Lidar com o envio do formulário de login
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const loginEmail = document.getElementById('loginEmail').value;
+                const loginPassword = document.getElementById('loginPassword').value;
+
+                const user = registeredUsers.find(u => u.email === loginEmail && u.password === loginPassword);
+
+                if (user) {
+                    currentUser = user;
+                    updateProfileImage();
+                    closeModal(loginModal);
+                    loginButton.classList.add('hidden');
+                    registerButton.classList.add('hidden');
+                    profileButton.classList.remove('hidden');
+                } else {
+                    loginErrorMessage.classList.remove('hidden');
+                }
+            });
+
+            // Abrir modal de cadastro
+            registerButton.addEventListener('click', () => {
+                openModal(registrationModal);
+                registrationForm.classList.remove('hidden');
+                registrationSuccessMessage.classList.add('hidden');
+                registrationErrorMessage.classList.add('hidden');
+            });
+
+            // Fechar modal de cadastro
+            closeRegistrationModal.addEventListener('click', () => closeModal(registrationModal));
+            registrationModal.addEventListener('click', (e) => {
+                if (e.target === registrationModal) {
+                    closeModal(registrationModal);
+                }
+            });
+
+            // Lidar com o envio do formulário de cadastro
+            registrationForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+
+                // Verifica se o e-mail já existe
+                const existingUser = registeredUsers.find(u => u.email === email);
+                if (existingUser) {
+                    registrationErrorMessage.classList.remove('hidden');
+                    return;
+                }
+
+                const newUser = {
+                    name,
+                    email,
+                    password,
+                    profileData: {
+                        initial: name.toUpperCase().charAt(0),
+                        bgColor: '1e293b',
+                        image: null
+                    }
+                };
+                registeredUsers.push(newUser);
+                currentUser = newUser;
+                
+                registrationForm.classList.add('hidden');
+                registrationErrorMessage.classList.add('hidden');
+                registrationSuccessMessage.classList.remove('hidden');
+
+                setTimeout(() => {
+                    closeModal(registrationModal);
+                    loginButton.classList.add('hidden');
+                    registerButton.classList.add('hidden');
+                    profileButton.classList.remove('hidden');
+                    updateProfileImage();
+                }, 1500);
+            });
+
+            // Abrir modal de personalização
+            profileButton.addEventListener('click', () => {
+                openModal(profileModal);
+                if (currentUser && currentUser.profileData.image) {
+                    customProfileImage.src = currentUser.profileData.image;
+                } else if (currentUser) {
+                    customProfileImage.src = `https://placehold.co/100x100/${currentUser.profileData.bgColor}/cbd5e1?text=${currentUser.profileData.initial}`;
+                }
+            });
+
+            // Fechar modal de personalização
+            closeProfileModal.addEventListener('click', () => closeModal(profileModal));
+            profileModal.addEventListener('click', (e) => {
+                if (e.target === profileModal) {
+                    closeModal(profileModal);
+                }
+            });
+
+            // Lidar com o botão de sair
+            logoutButton.addEventListener('click', () => {
+                // Reinicia a interface para o estado inicial
+                profileButton.classList.add('hidden');
+                loginButton.classList.remove('hidden');
+                registerButton.classList.remove('hidden');
+                
+                // Reinicia as variáveis de perfil
+                currentUser = null;
+                
+                // Fecha o modal de perfil e atualiza a imagem
+                closeModal(profileModal);
+                updateProfileImage();
+            });
+            
+            // Lidar com o carregamento da imagem e salvamento
+            imageUpload.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        if (currentUser) {
+                            currentUser.profileData.image = event.target.result;
+                            updateProfileImage();
+                        }
+                        closeModal(profileModal);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Inicializar a imagem de perfil
+            updateProfileImage();
+        });
+    </script>
+</body>
+</html>
